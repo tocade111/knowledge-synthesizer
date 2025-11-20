@@ -1,8 +1,8 @@
 llm:
   provider: "dashscope"          # 当前使用的提供商：dashscope（阿里云通义千问）
-  model: "qwen-plus"             # 你可以根据自己账号改成 qwen-max / qwen-long / qwen1.5-32b-chat 等
-  temperature: 0.3               # 生成温度，越低越稳，越高越发散
-  max_tokens: 2048               # 单次生成最大 token 数，后面可按需要调整
+  model: "qwen-max"             # 你可以根据自己账号改成 qwen-max / qwen-long / qwen1.5-32b-chat 等
+  temperature: 0.7               # 生成温度，越低越稳，越高越发散
+  max_tokens: 4096               # 单次生成最大 token 数，后面可按需要调整
   timeout: 60                    # 接口超时时间（秒）
 
 arxiv:
@@ -25,7 +25,6 @@ paths:
   logs_dir: "data/logs"              # 日志目录
   policy_path: "data/policy.json"    # RL 策略参数存放位置
   reward_log_csv: "data/logs/rewards.csv"  # 训练过程奖励日志（方便画图）
-
 
 logging:
   level: "INFO"                  # DEBUG / INFO / WARNING / ERROR
@@ -66,11 +65,11 @@ critic:
   model: "qwen-plus"             # 默认复用同一个 Qwen 模型，也可以单独换一个评价模型
   temperature: 0.0               # 打分建议设为 0，保证稳定性
   multi_dimensional: true
-  weights:                        # 如果启用多维，可以用加权平均得到一个 reward
+  weights:                       # 如果启用多维，可以用加权平均得到一个 reward
     depth: 0.4
     novelty: 0.3
     clarity: 0.3
 
 api:
-  dashscope_base_url: "https://dashscope.aliyuncs.com/api/v1" 
-  timeout: 60                
+  dashscope_base_url: "https://dashscope.aliyuncs.com/api/v1"  # DashScope 基础 URL，当前 llm_client 里暂时没用到
+  timeout: 60                                                   # 接口超时时间（秒），llm_client 会用 CFG['api']['timeout']
