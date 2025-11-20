@@ -1,0 +1,75 @@
+llm:
+  provider: "dashscope"          # 当前使用的提供商：dashscope（阿里云通义千问）
+  model: "qwen-max"             # 你可以根据自己账号改成 qwen-max / qwen-long / qwen1.5-32b-chat 等
+  temperature: 0.7               # 生成温度，越低越稳，越高越发散
+  max_tokens: 4096               # 单次生成最大 token 数，后面可按需要调整
+  timeout: 60                    # 接口超时时间（秒）
+
+arxiv:
+  default_query: "AI agents"     # 默认检索关键词
+  max_results: 5                 # 每次最多获取多少篇论文
+  sort_by: "submittedDate"       # submittedDate / lastUpdatedDate
+  sort_order: "descending"       # descending / ascending
+
+tavily:
+  default_query: "AI agents"     # 默认搜索关键词
+  max_results: 3                 # 每次最多获取多少条网页结果
+  search_depth: "basic"          # basic / advanced（越深越慢也越贵）
+  include_answer: false          # 是否让 tavily 直接生成 answer（我们主要要原始信息，先关掉）
+  include_raw_content: true      # 是否返回原始网页摘要内容
+
+paths:
+  db_path: "data/papers.db"          # SQLite 数据库存放位置
+  v1_report_dir: "data/reports"      # V1 报告输出目录
+  v2_report_dir: "data/reports_v2"   # V2 报告输出目录
+  logs_dir: "data/logs"              # 日志目录
+  policy_path: "data/policy.json"    # RL 策略参数存放位置
+  reward_log_csv: "data/logs/rewards.csv"  # 训练过程奖励日志（方便画图）
+
+logging:
+  level: "INFO"                  # DEBUG / INFO / WARNING / ERROR
+  to_file: true                  # 是否写入文件
+  to_console: true               # 是否打印到控制台
+  filename: "data/logs/app.log"  # 主日志文件路径
+
+mab:
+  enabled: true                  # 是否启用 MAB 训练模式
+  epsilon: 0.2                   # epsilon-greedy 中随机探索概率
+  min_episodes: 10               # 至少跑多少轮再开始做对比
+  max_episodes: 30               # 默认训练轮数上限
+
+q_learning:
+  enabled: true                  # 是否启用 Q-Learning 模式（可以在代码里切换）
+  gamma: 0.0                     # 折扣因子，先设 0 表示只看当前 reward
+  alpha: 0.3                     # 学习率
+  epsilon: 0.2                   # 探索概率（可以和 MAB 共用一个）
+  states_definition:
+    - "state_0: 论文数量多，新闻少"
+    - "state_1: 新闻多，论文少"
+    - "state_2: 两者都不多（信息稀疏）"
+
+agent:
+  topic: "AI agents"             # 默认关注的主题（可以后面做成可配置）
+  language: "zh"                 # 报告语言：zh / en
+  max_papers_per_run: 5          # 每轮处理的论文数量上限（防止 prompt 太长）
+  max_news_per_run: 3            # 每轮处理的新闻数量上限
+  strategies:
+    academic_first:
+      name: "academic_first"
+      description: "优先强调学术论文的深度分析，其次再提行业新闻。"
+    news_first:
+      name: "news_first"
+      description: "优先强调行业动态、应用趋势，其次再提学术论文。"
+
+critic:
+  model: "qwen-plus"             # 默认复用同一个 Qwen 模型，也可以单独换一个评价模型
+  temperature: 0.0               # 打分建议设为 0，保证稳定性
+  multi_dimensional: true
+  weights:                       # 如果启用多维，可以用加权平均得到一个 reward
+    depth: 0.4
+    novelty: 0.3
+    clarity: 0.3
+
+api:
+  dashscope_base_url: "https://dashscope.aliyuncs.com/api/v1"  # DashScope 基础 URL，当前 llm_client 里暂时没用到
+  timeout: 60                                                   # 接口超时时间（秒），llm_client 会用 CFG['api']['timeout']
